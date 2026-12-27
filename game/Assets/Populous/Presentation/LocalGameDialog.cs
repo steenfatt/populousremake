@@ -1,12 +1,15 @@
 using System;
 using System.Runtime.InteropServices;
+#if UNITY_STANDALONE_OSX && !UNITY_EDITOR
+using System.Diagnostics;
+#endif
 
 namespace PopulousRemake
 {
     // Choose an installed data directory. Nothing at the selected path is run.
     internal static class LocalGameDialog
     {
-#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+#if UNITY_EDITOR_WIN || (UNITY_STANDALONE_WIN && !UNITY_EDITOR)
         internal static bool Available => true;
 
         [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
@@ -65,6 +68,40 @@ namespace PopulousRemake
                 Marshal.FreeHGlobal(settings.filter);
                 Marshal.FreeHGlobal(settings.title);
             }
+        }
+#elif UNITY_EDITOR_OSX
+        internal static bool Available => true;
+
+        internal static string Pick()
+        {
+            string path = UnityEditor.EditorUtility.OpenFolderPanel(
+                "Select the updated Populous game folder", "", "");
+            return string.IsNullOrWhiteSpace(path) ? null : path;
+        }
+#elif UNITY_STANDALONE_OSX && !UNITY_EDITOR
+        internal static bool Available => true;
+
+        internal static string Pick()
+        {
+            // macOS's built-in folder chooser. No shell is invoked, no user
+            // input enters the command line, and no selected file is executed.
+            var start = new ProcessStartInfo
+            {
+                FileName = "/usr/bin/osascript",
+                Arguments = "-e \"POSIX path of (choose folder)\"",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+            using var process = Process.Start(start);
+            if (process == null) throw new InvalidOperationException("Cannot open folder chooser.");
+            string path = process.StandardOutput.ReadToEnd();
+            string error = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+            if (process.ExitCode == 0) return path.TrimEnd('\r', '\n');
+            if (error.Contains("(-128)")) return null; // user cancelled
+            throw new InvalidOperationException("Cannot open folder chooser: " + error.Trim());
         }
 #else
         internal static bool Available => false;

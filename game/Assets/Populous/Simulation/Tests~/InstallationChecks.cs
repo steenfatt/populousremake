@@ -47,8 +47,22 @@ internal static class InstallationChecks
             Check(GameInstallation.Problem(game).Contains("music"), "no music");
             Put(game, "Sound/sample.ogg");
             Check(GameInstallation.Problem(game) == null, "complete markers");
+            File.Delete(Path.Combine(game, "pop3_x64.exe"));
+            Check(GameInstallation.Problem(game) == null, "valid data without a Windows executable");
+            Put(game, "pop3_x64.exe");
             var command = " \"" + Path.Combine(game, "pop3_x64.exe") + "\" ";
-            Check(GameInstallation.Folder(command) == game, "Explorer Copy as path");
+            Check(GameInstallation.Folder(command) == game, "quoted Copy as path");
+            string oldHome = Environment.GetEnvironmentVariable("HOME");
+            try
+            {
+                Environment.SetEnvironmentVariable("HOME", root);
+                Check(GameInstallation.Folder("~/"+Path.GetFileName(game)) == game, "tilde path");
+                Check(Environment.OSVersion.Platform == PlatformID.Win32NT ||
+                    System.Linq.Enumerable.Contains(GameInstallation.Locations(root, null),
+                        Path.Combine(root, "Library", "Application Support", "Populous Remake", "enhanced")),
+                    "macOS default location");
+            }
+            finally { Environment.SetEnvironmentVariable("HOME", oldHome); }
             Check(GameInstallation.Folder(Path.Combine(game, "data")) == game, "data subfolder");
             Check(GameInstallation.Folder(Path.Combine(game, "Sound", "sounds.txt")) == game, "file in Sound");
             Check(GameInstallation.Find(new[] { gog, patch, command }, out problem) == game && problem == null,

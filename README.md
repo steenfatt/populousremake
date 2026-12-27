@@ -22,6 +22,10 @@ Each player needs their own copy of the game. Follow these steps in order on **e
 
 The patch runs from its own folder and reads the original maps, sprites, music and sound effects from your installation. Keep both folders. GitHub’s **Code → Download ZIP** contains source code. For the playable build, use **Download the Windows patch** above.
 
+## Build on macOS (experimental)
+
+You can build a native macOS player from source and import your own GOG game and Enhanced Edition data without running the Windows installers. See [macOS build and data setup](docs/macos.md). There is no prebuilt macOS release yet.
+
 ## Play your first game
 
 **Play a skirmish → Start match** takes you straight into a small land battle on **Ridges** against one Easy opponent. To set up your own match, change the landscape, add opponents or pick teams before you start.

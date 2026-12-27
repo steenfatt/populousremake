@@ -12,7 +12,7 @@ namespace PopulousRemake
     {
         internal const string GogUrl = "https://www.gog.com/en/game/populous_the_beginning";
         internal const string PatchUrl = "https://www.populous3.info/";
-        internal const string Missing = "Choose the installed game folder or its pop3_x64.exe file.";
+        internal const string Missing = "Choose the installed game data folder or its pop3_x64.exe file.";
 
         // Check the files used across the playable modes before showing the
         // main menu. Optional fonts and language packs can vary.
@@ -33,6 +33,12 @@ namespace PopulousRemake
             if (string.IsNullOrEmpty(path)) return "";
             try
             {
+                if (path == "~" || path.StartsWith("~/", StringComparison.Ordinal))
+                {
+                    string home = Environment.GetEnvironmentVariable("HOME");
+                    if (!string.IsNullOrEmpty(home))
+                        path = path.Length == 1 ? home : Path.Combine(home, path.Substring(2));
+                }
                 path = Path.GetFullPath(Environment.ExpandEnvironmentVariables(path));
                 if (File.Exists(path)) path = Path.GetDirectoryName(path);
                 var folder = new DirectoryInfo(path);
@@ -90,7 +96,8 @@ namespace PopulousRemake
 
         internal static string Find(IEnumerable<string> locations, out string problem)
         {
-            var tried = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var tried = new HashSet<string>(Environment.OSVersion.Platform == PlatformID.Win32NT
+                ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
             string partial = "";
             problem = Missing;
             foreach (string value in locations)
@@ -130,15 +137,28 @@ namespace PopulousRemake
                 yield return dir.FullName;
                 yield return Path.Combine(dir.FullName, "enhanced");
             }
-            foreach (var special in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
+            if (Environment.OSVersion.Platform == PlatformID.Win32NT)
             {
-                string programs = Environment.GetFolderPath(special);
-                if (programs.Length == 0) continue;
-                yield return Path.Combine(programs, "GOG Galaxy", "Games", "Populous 3");
-                yield return Path.Combine(programs, "Bullfrog", "Populous");
+                foreach (var special in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
+                {
+                    string programs = Environment.GetFolderPath(special);
+                    if (programs.Length == 0) continue;
+                    yield return Path.Combine(programs, "GOG Galaxy", "Games", "Populous 3");
+                    yield return Path.Combine(programs, "Bullfrog", "Populous");
+                }
+                if (Environment.SystemDirectory.Length != 0)
+                    yield return Path.Combine(Path.GetPathRoot(Environment.SystemDirectory), "GOG Games", "Populous 3");
             }
-            if (Environment.SystemDirectory.Length != 0)
-                yield return Path.Combine(Path.GetPathRoot(Environment.SystemDirectory), "GOG Games", "Populous 3");
+            else
+            {
+                string home = Environment.GetEnvironmentVariable("HOME");
+                if (!string.IsNullOrEmpty(home))
+                {
+                    yield return Path.Combine(home, "Library", "Application Support", "Populous Remake", "enhanced");
+                    yield return Path.Combine(home, "Games", "Populous 3");
+                    yield return Path.Combine(home, "Documents", "Populous 3");
+                }
+            }
         }
 
         // Both installers write 32-bit keys, including on 64-bit Windows.

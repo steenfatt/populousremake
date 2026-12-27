@@ -1700,7 +1700,7 @@ namespace PopulousRemake
             var r = new Rect((w - 480) / 2, (h - 230) / 2, 480, 230);
             Fill(r, Gold); Fill(Inset(r, 2), Dark);
             Text(new Rect(r.x + 20, r.y + 14, 440, 34), "Locate Populous Enhanced Edition", 20, Paper, true);
-            Text(new Rect(r.x + 20, r.y + 55, 438, 48), "In File Explorer, choose Copy as path on your Enhanced Edition folder or pop3_x64.exe. Paste the path here and press Enter.", 13, Light, false, true);
+            Text(new Rect(r.x + 20, r.y + 55, 438, 48), "Copy the path to your Enhanced Edition game folder, paste it here and press Enter.", 13, Light, false, true);
             const string pathField = "Enhanced Edition path";
             Event input = Event.current;
             bool submit = GUI.GetNameOfFocusedControl() == pathField && input.type == EventType.KeyDown &&

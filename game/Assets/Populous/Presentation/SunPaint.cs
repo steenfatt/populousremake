@@ -30,7 +30,7 @@ namespace PopulousRemake
             Spells=Resources.Load<Texture2D>("SunEmbers");
             Shrines=Resources.Load<Texture2D>("SunSanctum");
             Faces=Resources.Load<Texture2D>("SunFolk");
-            sans=Face("Segoe UI","Arial");
+            sans=Face("Segoe UI","Helvetica Neue","Arial");
             title=Face("Georgia","Cambria","Times New Roman");
             float Soft(float signed) => Mathf.Clamp01(.5f-signed);
             Disk=Bake(128,128,(u,v)=> Soft((Mathf.Sqrt(u*u+v*v)-.984f)*64));

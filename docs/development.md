@@ -4,6 +4,8 @@
 
 The [Unity project](../game) lives in `game`. The [simulation](../game/Assets/Populous/Simulation) and [multiplayer code](../game/Assets/Populous/Multiplayer) can also run in a standalone test program. Run the PowerShell examples from the repository root.
 
+For the experimental native macOS player, see [macOS build and data setup](macos.md).
+
 ## Build the Windows player
 
 Install **Python 3.11 or newer** and the Unity Editor version in [ProjectVersion.txt](../game/ProjectSettings/ProjectVersion.txt) with Windows x64 Mono support. The current build uses **6000.3.30f1**. For interactive development, open the `game` folder in Unity Hub.

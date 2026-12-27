@@ -24,7 +24,9 @@ namespace PopulousRemake
         internal int Shadows {get;private set;}=2;
         internal int Smoothing {get;private set;}=2;
         internal bool Bloom {get;private set;}=true;
-        internal bool CanResize => Application.platform==RuntimePlatform.WindowsPlayer &&
+        private static bool DesktopPlayer => Application.platform==RuntimePlatform.WindowsPlayer ||
+            Application.platform==RuntimePlatform.OSXPlayer;
+        internal bool CanResize => DesktopPlayer &&
             Time.frameCount>=resizingUntil;
         internal bool CanScale => pipeline;
         internal string Timing => Rate==-1?"Unlimited":Rate==0?"Display sync":Rate+" fps";
@@ -49,7 +51,7 @@ namespace PopulousRemake
                 Bloom=PlayerPrefs.GetInt("SunGlow",1)!=0;
             }
             restored=new Vector2Int(1280,720);
-            if(Application.platform==RuntimePlatform.WindowsPlayer)
+            if(DesktopPlayer)
             {
                 // Unity can remember a previous windowed session, even when
                 // the project default is fullscreen. Honour explicit launch

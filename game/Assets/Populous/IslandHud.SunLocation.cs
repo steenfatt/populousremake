@@ -64,7 +64,9 @@ namespace PopulousRemake
             Step(2,151,"Install Enhanced Edition 1.5 (build 4752)\nin the same folder as the GOG game.");
             if(SunKey(new Rect(r.xMax-177,r.y+155,144,46),"Open PopRe",false,true,17))
                 Application.OpenURL(GameInstallation.PatchUrl);
-            Step(3,211,"Click Find again, or browse to pop3_x64.exe.");
+            Step(3,211,Application.platform == RuntimePlatform.OSXPlayer || Application.platform == RuntimePlatform.OSXEditor
+                ? "Browse to the updated game data folder (or paste its path)."
+                : "Click Find again, or browse to pop3_x64.exe.");
             var entry=new Rect(r.x+32,r.y+271,r.width-64,50);
             const string field="sun-local-game";
             var input=Event.current;

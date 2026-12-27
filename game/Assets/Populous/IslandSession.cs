@@ -2057,7 +2057,8 @@ namespace PopulousRemake
 
         private void SetWindowFrameRate(bool focused)
         {
-            if (Application.platform != RuntimePlatform.WindowsPlayer) return;
+            if (Application.platform != RuntimePlatform.WindowsPlayer &&
+                Application.platform != RuntimePlatform.OSXPlayer) return;
             if(Video!=null)
             {
                 Video.SetFocus(focused,BackgroundFrameRate);
